@@ -861,6 +861,11 @@
     if (now > nextLaunch) {
       launchRocket();
       if (Math.random() < 0.35) launchRocket();
+      if (Math.random() < 0.4) launchRocket();
+      if (Math.random() < 0.6) launchRocket();
+      if (Math.random() < 0.75) launchRocket();
+      if (Math.random() < 0.8) launchRocket();
+      if (Math.random() < 0.9) launchRocket();
       nextLaunch = now + 900 + Math.random() * 1600;
     }
 
