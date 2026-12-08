@@ -343,7 +343,7 @@
       const hue   = warm ? 38 + Math.random() * 22 : 195 + Math.random() * 80;
       const sat   = 60 + Math.random() * 35;
       const lig   = 66 + Math.random() * 16;
-      const alpha = 0.05 + Math.random() * 0.0;
+      const alpha = 0.00 + Math.random() * 0.0;
 
       const row = document.createElement('div');
       row.className = 'tw-row';
@@ -869,8 +869,8 @@
 
   function drawFireworks() {
     fctx.globalCompositeOperation = 'destination-out';
-    fctx.fillStyle = 'rgba(0,0,0,0.16)';
-    fctx.fillRect(0, 0, W, H);
+    fctx.fillStyle = 'rgba(0,0,0,0.0)';
+    fctx.clearRect(0, 0, W, H);
 
     fctx.globalCompositeOperation = 'lighter';
 
