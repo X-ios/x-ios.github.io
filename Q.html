@@ -200,6 +200,11 @@
 </style>
 </head>
 <body>
+<!-- ===== 背景音乐（把 src 换成你自己的链接） ===== -->
+<audio id="bgm"
+       src="https://x-ios.github.io/shengdan.mp3"
+       loop preload="auto" playsinline></audio>
+<!-- ================================================ -->
 
 <!-- 背景文字墙 -->
 <div id="textWall" aria-hidden="true"></div>
@@ -419,6 +424,23 @@
   function openGift() {
     if (opened) return;
     opened = true;
+   
+    /* ===== 背景音乐播放（从点击这里触发） ===== */
+    var bgm = document.getElementById('shengdan');
+    if (bgm) {
+      bgm.volume = 0;
+      bgm.play().then(function () {
+        var v = 0;
+        var fade = setInterval(function () {
+          v += 0.03;
+          if (v >= 0.6) { v = 0.6; clearInterval(fade); }
+          bgm.volume = v;
+        }, 60);
+      }).catch(function (err) {
+        console.log('音频播放失败：', err);
+      });
+    }
+    /* ========================================== */
 
     openBtn.style.opacity = '0';
     openBtn.style.pointerEvents = 'none';
