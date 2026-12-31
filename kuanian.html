@@ -14,7 +14,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
 
-  <!-- NoSleep.js 降级方案（Wake Lock 不可用时使用） -->
   <script src="https://cdn.jsdelivr.net/npm/nosleep.js@0.12.0/dist/NoSleep.min.js"></script>
 
   <style>
@@ -89,16 +88,38 @@
       padding-bottom: max(8px, env(safe-area-inset-bottom));
       padding-left: max(12px, env(safe-area-inset-left));
       padding-right: max(12px, env(safe-area-inset-right));
-      gap: clamp(8px, calc(var(--sh) * 0.028), 32px);
+      gap: clamp(8px, calc(var(--sh) * 0.026), 30px);
     }
 
-    /* 顶部日期栏：加粗 */
+    .year-bar {
+      font-family: 'Fredoka', 'Noto Serif SC', serif;
+      font-weight: 700;
+      font-size: clamp(34px, min(calc(var(--sw) * 0.058), calc(var(--sh) * 0.133)), 68px);
+      line-height: 1;
+      color: #ffb6d0;
+      letter-spacing: clamp(3px, calc(var(--sw) * 0.006), 10px);
+      text-shadow:
+        0 0 22px rgba(255, 115, 157, 0.65),
+        0 3px 7px rgba(0, 0, 0, 0.75);
+      white-space: nowrap;
+      margin-bottom: clamp(0px, calc(var(--sh) * 0.004), 6px);
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.6s ease, transform 0.6s ease;
+      pointer-events: none;
+    }
+
+    .year-bar.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
     .date-bar {
       font-family: 'Noto Serif SC', 'Songti SC', serif;
       font-weight: 700;
-      font-size: clamp(12px, min(calc(var(--sw) * 0.018), calc(var(--sh) * 0.05)), 24px);
+      font-size: clamp(14px, min(calc(var(--sw) * 0.021), calc(var(--sh) * 0.058)), 28px);
       color: #d698b3;
-      letter-spacing: clamp(1px, calc(var(--sw) * 0.002), 3px);
+      letter-spacing: clamp(1px, calc(var(--sw) * 0.0022), 4px);
       text-shadow:
         0 0 12px rgba(255, 115, 157, 0.42),
         0 2px 4px rgba(0, 0, 0, 0.65);
@@ -115,8 +136,8 @@
 
     .card {
       position: relative;
-      width: clamp(85px, min(calc(var(--sw) * 0.155), calc(var(--sh) * 0.24)), 210px);
-      height: clamp(100px, min(calc(var(--sw) * 0.185), calc(var(--sh) * 0.28)), 245px);
+      width: clamp(88px, min(calc(var(--sw) * 0.158), calc(var(--sh) * 0.245)), 214px);
+      height: clamp(103px, min(calc(var(--sw) * 0.19), calc(var(--sh) * 0.285)), 250px);
       border-radius: clamp(12px, min(calc(var(--sw) * 0.02), calc(var(--sh) * 0.05)), 28px);
       background: linear-gradient(
         160deg,
@@ -131,11 +152,9 @@
         inset 0 2px 6px rgba(255, 190, 220, 0.12),
         inset 0 -4px 12px rgba(0, 0, 0, 0.6),
         0 0 28px rgba(255, 105, 160, 0.08);
-      display: flex;
-      align-items: center;
-      justify-content: center;
       overflow: hidden;
       border: 1px solid rgba(255, 160, 200, 0.14);
+      perspective: 700px;
     }
 
     .card::after {
@@ -150,24 +169,145 @@
       box-shadow:
         0 1px 2px rgba(255, 180, 215, 0.14),
         0 -1px 3px rgba(0, 0, 0, 0.85);
-      z-index: 4;
+      z-index: 6;
       pointer-events: none;
     }
 
+    /* 上下半区容器：裁剪数字，实现真实翻页钟结构 */
+    .half {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .half.top {
+      top: 0;
+      z-index: 1;
+    }
+
+    .half.bottom {
+      top: 50%;
+      z-index: 2;
+      transform-origin: top center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform, opacity;
+    }
+
+    /* 每个数字容器覆盖整张卡片高度，保证数字整体居中，再由 half 裁剪上下半 */
     .digit {
+      position: absolute;
+      left: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      pointer-events: none;
+    }
+
+    .half.top .digit {
+      top: 0;
+      height: 200%;
+    }
+
+    .half.bottom .digit {
+      top: -100%;
+      height: 200%;
+    }
+
+    .digit-value {
       font-family: 'Fredoka', 'Arial Rounded MT Bold', sans-serif;
       font-weight: 700;
-      font-size: clamp(52px, min(calc(var(--sw) * 0.108), calc(var(--sh) * 0.165)), 148px);
+      font-size: clamp(56px, min(calc(var(--sw) * 0.114), calc(var(--sh) * 0.175)), 156px);
       line-height: 1;
-      letter-spacing: clamp(1px, calc(var(--sw) * 0.005), 8px);
+      letter-spacing: clamp(1px, calc(var(--sw) * 0.004), 7px);
       padding-left: clamp(2px, calc(var(--sw) * 0.005), 8px);
       background: linear-gradient(180deg, #ff9ebb 0%, #ff6b9c 52%, #ff5c92 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       filter: drop-shadow(0 0 12px rgba(255, 107, 156, 0.45));
-      position: relative;
-      z-index: 2;
       transform: scaleX(1.04);
+      transform-origin: center center;
+      white-space: nowrap;
+    }
+
+    /* 上半翻页片：显示旧数字上半，向下翻走 */
+    .flip-cap {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 50%;
+      overflow: hidden;
+      z-index: 4;
+      opacity: 0;
+      pointer-events: none;
+      transform-origin: bottom center;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      will-change: transform, opacity;
+      border-radius: clamp(12px, min(calc(var(--sw) * 0.02), calc(var(--sh) * 0.05)), 28px)
+                     clamp(12px, min(calc(var(--sw) * 0.02), calc(var(--sh) * 0.05)), 28px)
+                     0 0;
+      background: linear-gradient(
+        160deg,
+        rgba(58, 36, 60, 0.97) 0%,
+        rgba(42, 25, 44, 0.97) 45%,
+        rgba(29, 16, 31, 0.98) 100%
+      );
+      box-shadow:
+        inset 0 2px 6px rgba(255, 190, 220, 0.12),
+        inset 0 -2px 8px rgba(0, 0, 0, 0.5);
+      border: 1px solid rgba(255, 160, 200, 0.14);
+      border-bottom: none;
+    }
+
+    .flip-cap .digit {
+      top: 0;
+      height: 200%;
+    }
+
+    /* 跳秒时：上半翻页片向下翻走 */
+    .card.flipping .flip-cap {
+      animation: capFlipDown 0.5s cubic-bezier(.2, .7, .3, 1) forwards;
+    }
+
+    @keyframes capFlipDown {
+      0% {
+        opacity: 1;
+        transform: rotateX(0deg);
+      }
+      55% {
+        opacity: 1;
+        transform: rotateX(-70deg);
+      }
+      82% {
+        opacity: 0.75;
+        transform: rotateX(-86deg);
+      }
+      100% {
+        opacity: 0;
+        transform: rotateX(-90deg);
+      }
+    }
+
+    /* 下半新数字翻入 */
+    .card.bottom-flip .half.bottom {
+      animation: bottomFlipIn 0.32s cubic-bezier(.2, .7, .3, 1);
+    }
+
+    @keyframes bottomFlipIn {
+      0% {
+        transform: rotateX(86deg);
+        opacity: 0.25;
+      }
+      100% {
+        transform: rotateX(0deg);
+        opacity: 1;
+      }
     }
 
     .colon {
@@ -179,8 +319,8 @@
     }
 
     .colon span {
-      width: clamp(8px, min(calc(var(--sw) * 0.013), calc(var(--sh) * 0.024)), 18px);
-      height: clamp(8px, min(calc(var(--sw) * 0.013), calc(var(--sh) * 0.024)), 18px);
+      width: clamp(9px, min(calc(var(--sw) * 0.014), calc(var(--sh) * 0.026)), 20px);
+      height: clamp(9px, min(calc(var(--sw) * 0.014), calc(var(--sh) * 0.026)), 20px);
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #ff9bb9, #ff6195 70%);
       box-shadow: 0 0 12px rgba(255, 97, 149, 0.7);
@@ -196,10 +336,9 @@
       50% { opacity: 0.45; transform: scale(0.88); }
     }
 
-    /* 底部标语：默认隐藏，烟花触发时显示 */
     .tagline {
       font-family: 'Noto Sans SC', sans-serif;
-      font-size: clamp(12px, min(calc(var(--sw) * 0.0175), calc(var(--sh) * 0.048)), 24px);
+      font-size: clamp(14px, min(calc(var(--sw) * 0.021), calc(var(--sh) * 0.056)), 28px);
       font-weight: 400;
       color: #dcd2d8;
       letter-spacing: clamp(3px, calc(var(--sh) * 0.018), 8px);
@@ -215,7 +354,6 @@
       transform: translateY(0);
     }
 
-    /* ========== 右上角设置区：默认隐藏 ========== */
     .settings-area {
       position: fixed;
       top: max(8px, env(safe-area-inset-top));
@@ -313,10 +451,6 @@
       cursor: pointer;
     }
 
-    .settings-btns button:hover {
-      background: rgba(255, 107, 156, 0.32);
-    }
-
     .settings-hint {
       margin-top: 8px;
       font-size: 11px;
@@ -331,7 +465,6 @@
       word-break: break-all;
     }
 
-    /* ========== 左上角隐藏工具区：旋转 + 全屏 + 屏幕常亮 ========== */
     .left-tools {
       position: fixed;
       left: max(8px, env(safe-area-inset-left));
@@ -370,7 +503,6 @@
       transform: scale(1);
     }
 
-    /* 屏幕常亮开启时的高亮状态 */
     .tool-btn.active {
       background: rgba(255, 107, 156, 0.32);
       border-color: rgba(255, 180, 215, 0.75);
@@ -399,7 +531,6 @@
       <path d="M1440,560 Q1320,610 1180,650 T920,740" fill="none" stroke="url(#blueGlowR)" stroke-width="5" />
     </svg>
 
-    <!-- 右上角设置区 -->
     <div class="settings-area" id="settingsArea">
       <button class="settings-btn" id="settingsBtn" title="设置额外触发时间">⚙</button>
       <div class="settings-panel" id="settingsPanel">
@@ -416,19 +547,55 @@
     </div>
 
     <main class="stage">
+      <div class="year-bar" id="yearBar">2026</div>
       <div class="date-bar" id="dateBar">正在获取当前时间...</div>
+
       <div class="clock-container">
-        <div class="card"><span class="digit" id="num1">00</span></div>
+        <div class="card" id="card1">
+          <div class="half top">
+            <span class="digit"><span class="digit-value" id="num1-top">00</span></span>
+          </div>
+          <div class="half bottom">
+            <span class="digit"><span class="digit-value" id="num1-bottom">00</span></span>
+          </div>
+          <div class="flip-cap">
+            <span class="digit"><span class="digit-value" id="num1-flip">00</span></span>
+          </div>
+        </div>
+
         <div class="colon"><span></span><span></span></div>
-        <div class="card"><span class="digit" id="num2">00</span></div>
+
+        <div class="card" id="card2">
+          <div class="half top">
+            <span class="digit"><span class="digit-value" id="num2-top">00</span></span>
+          </div>
+          <div class="half bottom">
+            <span class="digit"><span class="digit-value" id="num2-bottom">00</span></span>
+          </div>
+          <div class="flip-cap">
+            <span class="digit"><span class="digit-value" id="num2-flip">00</span></span>
+          </div>
+        </div>
+
         <div class="colon"><span></span><span></span></div>
-        <div class="card"><span class="digit" id="num3">00</span></div>
+
+        <div class="card" id="card3">
+          <div class="half top">
+            <span class="digit"><span class="digit-value" id="num3-top">00</span></span>
+          </div>
+          <div class="half bottom">
+            <span class="digit"><span class="digit-value" id="num3-bottom">00</span></span>
+          </div>
+          <div class="flip-cap">
+            <span class="digit"><span class="digit-value" id="num3-flip">00</span></span>
+          </div>
+        </div>
       </div>
+
       <div class="tagline" id="tagline">新年零点 幸福起点</div>
     </main>
   </div>
 
-  <!-- 左上角隐藏工具区：旋转 + 全屏 + 屏幕常亮 -->
   <div class="left-tools" id="leftTools" title="左上角工具">
     <button class="tool-btn" id="rotateBtn" title="切换横屏/竖屏">⟳</button>
     <button class="tool-btn" id="fullscreenBtn" title="全屏/退出全屏">⛶</button>
@@ -436,9 +603,6 @@
   </div>
 
   <script>
-    /* =========================================================
-       1. 动态写入 manifest（提升安卓 PWA 全屏能力）
-       ========================================================= */
     (function injectManifest() {
       try {
         const manifest = {
@@ -458,13 +622,32 @@
       } catch (e) {}
     })();
 
-    /* =========================================================
-       2. 基础元素与状态
-       ========================================================= */
-    const num1El = document.getElementById('num1');
-    const num2El = document.getElementById('num2');
-    const num3El = document.getElementById('num3');
+    const cards = [
+      {
+        el: document.getElementById('card1'),
+        top: document.getElementById('num1-top'),
+        bottom: document.getElementById('num1-bottom'),
+        flip: document.getElementById('num1-flip'),
+        current: '00'
+      },
+      {
+        el: document.getElementById('card2'),
+        top: document.getElementById('num2-top'),
+        bottom: document.getElementById('num2-bottom'),
+        flip: document.getElementById('num2-flip'),
+        current: '00'
+      },
+      {
+        el: document.getElementById('card3'),
+        top: document.getElementById('num3-top'),
+        bottom: document.getElementById('num3-bottom'),
+        flip: document.getElementById('num3-flip'),
+        current: '00'
+      }
+    ];
+
     const dateBarEl = document.getElementById('dateBar');
+    const yearBarEl = document.getElementById('yearBar');
     const taglineEl = document.getElementById('tagline');
 
     const settingsArea = document.getElementById('settingsArea');
@@ -524,15 +707,52 @@
       return `${y}年${m}月${d}日 ${lunarStr} ${week}`.replace(/\s+/g, ' ').trim();
     }
 
-    function setDigit(el, text) {
-      if (el.textContent !== text) el.textContent = text;
+    /* ===== 真实翻页钟数字更新 ===== */
+    function setCardImmediate(card, text) {
+      card.current = text;
+      card.top.textContent = text;
+      card.bottom.textContent = text;
+      card.flip.textContent = text;
+      card.el.classList.remove('flipping', 'bottom-flip');
     }
 
-    /* =========================================================
-       3. 时钟与烟花触发判断
-       ========================================================= */
+    function updateCardDigit(card, newText) {
+      if (card.current === newText) return;
+
+      const oldText = card.current || newText;
+      card.current = newText;
+
+      // 上半立即换新，但被翻页片遮住
+      card.top.textContent = newText;
+      // 翻页片显示旧上半
+      card.flip.textContent = oldText;
+      // 下半先保持旧值
+      card.bottom.textContent = oldText;
+
+      card.el.classList.remove('flipping', 'bottom-flip');
+      void card.el.offsetWidth;
+      card.el.classList.add('flipping');
+
+      clearTimeout(card._t1);
+      clearTimeout(card._t2);
+      clearTimeout(card._t3);
+
+      // 翻页片翻到一半左右时，下半换成新值并翻入
+      card._t1 = setTimeout(() => {
+        card.bottom.textContent = newText;
+        card.el.classList.add('bottom-flip');
+        clearTimeout(card._t2);
+        card._t2 = setTimeout(() => {
+          card.el.classList.remove('bottom-flip');
+        }, 340);
+      }, 210);
+
+      card._t3 = setTimeout(() => {
+        card.el.classList.remove('flipping');
+      }, 530);
+    }
+
     function inDefaultWindow(now) {
-      // 默认每天 00:00:00 ~ 00:59:59 触发
       return now.getHours() === 0;
     }
 
@@ -547,25 +767,25 @@
       const now = new Date();
 
       dateBarEl.textContent = formatChineseDate(now);
+      yearBarEl.textContent = String(now.getFullYear());
 
-      setDigit(num1El, pad2(now.getHours()));
-      setDigit(num2El, pad2(now.getMinutes()));
-      setDigit(num3El, pad2(now.getSeconds()));
+      updateCardDigit(cards[0], pad2(now.getHours()));
+      updateCardDigit(cards[1], pad2(now.getMinutes()));
+      updateCardDigit(cards[2], pad2(now.getSeconds()));
 
       const shouldFireworks = inDefaultWindow(now) || inExtraWindow(now);
 
       if (shouldFireworks) {
+        yearBarEl.classList.add('show');
         taglineEl.classList.add('show');
         startFireworksShow();
       } else {
+        yearBarEl.classList.remove('show');
         taglineEl.classList.remove('show');
         stopFireworksShow();
       }
     }
 
-    /* =========================================================
-       4. 自适应 + 横竖屏切换 + Canvas 背景/烟花
-       ========================================================= */
     const canvas = document.getElementById('fireworksCanvas');
     const ctx = canvas.getContext('2d');
 
@@ -574,8 +794,6 @@
     let dpr = 1;
     let stars = [];
     let confetti = [];
-
-    // null = 自动；true = 强制旋转横屏；false = 强制正常方向
     let manualRotate = null;
 
     function createConfetti(initial = false) {
@@ -608,7 +826,6 @@
       const vw = window.innerWidth;
       const vh = window.innerHeight;
 
-      // 手机竖屏自动旋转为横屏；电脑 / iPad 横屏保持原比例
       const autoRotate = vh > vw && Math.min(vw, vh) <= 900;
       const rotated = manualRotate === null ? autoRotate : manualRotate;
 
@@ -645,7 +862,7 @@
     const particles = [];
 
     function burst(x, y, count = 70, scale = 1) {
-      if (particles.length > 900) return; // 移动端控制粒子数量，避免卡顿
+      if (particles.length > 900) return;
       const baseColor = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
 
       for (let i = 0; i < count; i++) {
@@ -711,11 +928,9 @@
     }
 
     function render() {
-      // 纯黑清屏，无拖影
       ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, W, H);
 
-      // 星空
       for (const s of stars) {
         s.alpha += s.speed;
         const curAlpha = 0.25 + Math.abs(Math.sin(s.alpha)) * 0.65;
@@ -725,7 +940,6 @@
         ctx.fill();
       }
 
-      // 彩带
       for (const c of confetti) {
         c.x += c.vx;
         c.y += c.vy;
@@ -741,7 +955,6 @@
         ctx.restore();
       }
 
-      // 烟花粒子
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.vx *= p.friction;
@@ -769,9 +982,6 @@
       requestAnimationFrame(render);
     }
 
-    /* =========================================================
-       5. 右上角设置面板逻辑
-       ========================================================= */
     function updateStatusText() {
       if (extraTargetDate) {
         const d = extraTargetDate;
@@ -833,9 +1043,6 @@
 
     closeBtn.addEventListener('click', closeSettings);
 
-    /* =========================================================
-       6. 全屏增强逻辑（Android / vivo 多重尝试）
-       ========================================================= */
     function getFullscreenElement() {
       return (
         document.fullscreenElement ||
@@ -862,9 +1069,7 @@
 
       try {
         const result = fn.call(el, { navigationUI: 'hide' });
-        if (result && typeof result.then === 'function') {
-          return result;
-        }
+        if (result && typeof result.then === 'function') return result;
         return Promise.resolve();
       } catch (e) {
         return Promise.reject(e);
@@ -911,11 +1116,8 @@
     }
 
     function toggleFullscreen() {
-      if (isFullscreen()) {
-        exitFullscreenSafe();
-      } else {
-        requestFullscreenSafe();
-      }
+      if (isFullscreen()) exitFullscreenSafe();
+      else requestFullscreenSafe();
     }
 
     function updateFullscreenBtn() {
@@ -930,14 +1132,11 @@
       });
     });
 
-    /* =========================================================
-       7. 防息屏逻辑（Screen Wake Lock + NoSleep 降级）
-       ========================================================= */
     let wakeLock = null;
     let noSleep = null;
     let wakeActive = false;
-    let wantWakeLock = true;       // 默认希望保持常亮
-    let userDisabledWake = false;  // 用户手动关闭后不再自动开启
+    let wantWakeLock = true;
+    let userDisabledWake = false;
 
     function updateWakeUI(active) {
       wakeActive = !!active;
@@ -956,7 +1155,6 @@
       wantWakeLock = true;
       userDisabledWake = false;
 
-      // 1. 优先使用标准 Wake Lock API
       if ('wakeLock' in navigator) {
         try {
           if (wakeLock) {
@@ -966,7 +1164,6 @@
           wakeLock = await navigator.wakeLock.request('screen');
           wakeLock.addEventListener('release', () => {
             wakeLock = null;
-            // 如果仍希望常亮且页面可见，尝试重新获取
             if (wantWakeLock && !userDisabledWake && document.visibilityState === 'visible') {
               setTimeout(() => enableWakeLock(), 300);
             } else {
@@ -980,7 +1177,6 @@
         }
       }
 
-      // 2. 降级到 NoSleep.js（隐藏静音视频）
       if (window.NoSleep) {
         try {
           if (!noSleep) noSleep = new NoSleep();
@@ -992,7 +1188,6 @@
         }
       }
 
-      // 3. 都不支持
       updateWakeUI(false);
       return false;
     }
@@ -1014,11 +1209,8 @@
     }
 
     async function toggleWakeLock() {
-      if (wakeActive || wakeLock) {
-        await disableWakeLock();
-      } else {
-        await enableWakeLock();
-      }
+      if (wakeActive || wakeLock) await disableWakeLock();
+      else await enableWakeLock();
     }
 
     wakeBtn.addEventListener('click', async (e) => {
@@ -1027,7 +1219,6 @@
       leftTools.classList.remove('open');
     });
 
-    // 页面重新可见时恢复唤醒锁
     document.addEventListener('visibilitychange', async () => {
       if (document.visibilityState === 'visible' && wantWakeLock && !userDisabledWake) {
         if ('wakeLock' in navigator && !wakeLock) {
@@ -1038,23 +1229,17 @@
       }
     });
 
-    /* =========================================================
-       8. 首次用户交互：自动尝试全屏 + 屏幕常亮
-       ========================================================= */
     let autoFsTried = false;
     let autoWakeTried = false;
 
     document.addEventListener('pointerdown', async (e) => {
-      // 忽略按钮和面板点击
       if (e.target.closest('button, input, .settings-area, .left-tools')) return;
 
-      // 自动尝试屏幕常亮（所有设备，符合用户手势要求）
       if (!autoWakeTried && wantWakeLock && !userDisabledWake) {
         autoWakeTried = true;
         await enableWakeLock();
       }
 
-      // 安卓首次点击尝试全屏
       if (!autoFsTried) {
         autoFsTried = true;
         if (/Android/i.test(navigator.userAgent) && !isFullscreen()) {
@@ -1063,9 +1248,6 @@
       }
     }, { passive: true });
 
-    /* =========================================================
-       9. 左上角隐藏工具栏逻辑
-       ========================================================= */
     leftTools.addEventListener('click', (e) => {
       if (e.target.closest('.tool-btn')) return;
       leftTools.classList.toggle('open');
@@ -1090,9 +1272,12 @@
       if (!e.target.closest('#leftTools')) leftTools.classList.remove('open');
     });
 
-    /* =========================================================
-       10. 启动
-       ========================================================= */
+    /* 初始化：直接显示当前时间，不触发首次翻页 */
+    const initNow = new Date();
+    setCardImmediate(cards[0], pad2(initNow.getHours()));
+    setCardImmediate(cards[1], pad2(initNow.getMinutes()));
+    setCardImmediate(cards[2], pad2(initNow.getSeconds()));
+
     updateLayout();
     updateStatusText();
     updateFullscreenBtn();
