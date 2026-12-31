@@ -214,7 +214,7 @@
 
     /* ========== 右上角设置区：默认隐藏 ========== */
     .settings-area {
-      position: absolute;
+      position: fixed;
       top: max(8px, env(safe-area-inset-top));
       right: max(8px, env(safe-area-inset-right));
       width: 46px;
@@ -328,19 +328,17 @@
       word-break: break-all;
     }
 
-    /* ========== 左侧中间隐藏工具区：旋转 + 全屏 ========== */
+    /* ========== 左上角隐藏工具区：旋转 + 全屏（横向排列） ========== */
     .left-tools {
       position: fixed;
-      left: max(0px, env(safe-area-inset-left));
-      top: 50%;
-      transform: translateY(-50%);
-      width: 48px;
-      padding: 8px 0;
+      left: max(8px, env(safe-area-inset-left));
+      top: max(8px, env(safe-area-inset-top));
+      width: 96px;
+      height: 46px;
       z-index: 50;
       display: flex;
-      flex-direction: column;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
       cursor: pointer;
     }
 
@@ -419,8 +417,8 @@
     </main>
   </div>
 
-  <!-- 左侧中间隐藏工具区 -->
-  <div class="left-tools" id="leftTools" title="左侧工具">
+  <!-- 左上角隐藏工具区：旋转 + 全屏 -->
+  <div class="left-tools" id="leftTools" title="左上角工具">
     <button class="tool-btn" id="rotateBtn" title="切换横屏/竖屏">⟳</button>
     <button class="tool-btn" id="fullscreenBtn" title="全屏/退出全屏">⛶</button>
   </div>
@@ -879,7 +877,6 @@
         })
         .catch(() => {
           // 部分 vivo / 国产浏览器会直接拒绝全屏 API
-          // 此时仍可通过左侧旋转按钮模拟横屏展示
         });
     }
 
@@ -936,7 +933,7 @@
     });
 
     /* =========================================================
-       7. 左侧隐藏工具栏逻辑
+       7. 左上角隐藏工具栏逻辑
        ========================================================= */
     leftTools.addEventListener('click', (e) => {
       if (e.target.closest('.tool-btn')) return;
