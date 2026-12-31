@@ -2,11 +2,18 @@
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="新年烟花" />
+  <meta name="theme-color" content="#050408" />
   <title>新年烟花时钟</title>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
+
   <style>
     :root {
       --sw: 100vw;
@@ -18,6 +25,7 @@
       padding: 0;
       box-sizing: border-box;
       user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
@@ -25,8 +33,10 @@
       width: 100%;
       height: 100%;
       overflow: hidden;
+      overscroll-behavior: none;
       background-color: #050408;
       font-family: 'Noto Sans SC', sans-serif;
+      touch-action: manipulation;
     }
 
     #app {
@@ -63,6 +73,7 @@
       pointer-events: none;
     }
 
+    /* 安全区适配 + 居中布局 */
     .stage {
       position: relative;
       z-index: 3;
@@ -72,7 +83,10 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: clamp(8px, calc(var(--sh) * 0.03), 20px);
+      padding-top: max(10px, env(safe-area-inset-top));
+      padding-bottom: max(10px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
       gap: clamp(8px, calc(var(--sh) * 0.028), 32px);
     }
 
@@ -97,7 +111,7 @@
       gap: clamp(10px, calc(var(--sw) * 0.024), 36px);
     }
 
-    /* 恢复原版比例 + 受屏幕高度限制 */
+    /* 原版比例 + 自适应限高 */
     .card {
       position: relative;
       width: clamp(85px, min(calc(var(--sw) * 0.155), calc(var(--sh) * 0.24)), 210px);
@@ -199,11 +213,11 @@
       transform: translateY(0);
     }
 
-    /* ========== 右上角设置区：默认隐藏按钮 ========== */
+    /* ========== 右上角设置区：默认隐藏 ========== */
     .settings-area {
       position: absolute;
-      top: 10px;
-      right: 10px;
+      top: max(10px, env(safe-area-inset-top));
+      right: max(10px, env(safe-area-inset-right));
       width: 44px;
       height: 44px;
       z-index: 30;
@@ -244,7 +258,7 @@
       top: 44px;
       right: 0;
       width: min(280px, 78vw);
-      max-height: calc(var(--sh) - 54px);
+      max-height: calc(var(--sh) - 64px);
       overflow-y: auto;
       padding: 12px;
       border-radius: 12px;
@@ -318,7 +332,7 @@
     /* ========== 左侧中间旋转按钮：默认隐藏 ========== */
     .rotate-area {
       position: fixed;
-      left: 0;
+      left: max(0px, env(safe-area-inset-left));
       top: 50%;
       transform: translateY(-50%);
       width: 44px;
@@ -554,13 +568,12 @@
       const vw = window.innerWidth;
       const vh = window.innerHeight;
 
-      // 手机竖屏（窄屏）默认自动旋转为横屏显示
+      // 手机竖屏自动旋转为横屏；电脑/iPad横屏保持原样
       const autoRotate = vh > vw && Math.min(vw, vh) <= 900;
       const rotated = manualRotate === null ? autoRotate : manualRotate;
 
       document.body.classList.toggle('rotate-landscape', rotated);
 
-      // 逻辑宽高：旋转时宽高交换
       const SW = rotated ? vh : vw;
       const SH = rotated ? vw : vh;
 
@@ -647,6 +660,7 @@
     }
 
     function render() {
+      // 不透明黑底，关闭拖影
       ctx.fillStyle = 'rgba(5, 4, 8, 1)';
       ctx.fillRect(0, 0, W, H);
 
@@ -781,6 +795,12 @@
       manualRotate = !currentRotated;
       updateLayout();
       rotateArea.classList.remove('open');
+    });
+
+    // 点击空白处收起面板
+    document.addEventListener('click', (e) => {
+      if (!e.target.closest('#settingsArea')) closeSettings();
+      if (!e.target.closest('#rotateArea')) rotateArea.classList.remove('open');
     });
 
     /* =========================================================
