@@ -7,7 +7,6 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="新年烟花" />
-  <meta name="apple-touch-fullscreen" content="yes" />
   <meta name="theme-color" content="#000000" />
   <title>新年烟花时钟</title>
 
@@ -16,16 +15,23 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
 
   <style>
-    :root { --sw: 100vw; --sh: 100vh; }
+    :root {
+      --sw: 100vw;
+      --sh: 100vh;
+    }
 
     * {
-      margin: 0; padding: 0; box-sizing: border-box;
-      user-select: none; -webkit-user-select: none;
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
       -webkit-tap-highlight-color: transparent;
     }
 
     html, body {
-      width: 100%; height: 100%;
+      width: 100%;
+      height: 100%;
       overflow: hidden;
       overscroll-behavior: none;
       background-color: #000;
@@ -34,53 +40,73 @@
     }
 
     #app {
-      position: fixed; left: 0; top: 0;
-      width: var(--sw); height: var(--sh);
+      position: fixed;
+      left: 0;
+      top: 0;
+      width: var(--sw);
+      height: var(--sh);
       overflow: hidden;
       background: #000;
       transform-origin: center center;
     }
 
     body.rotate-landscape #app {
-      left: 50%; top: 50%;
+      left: 50%;
+      top: 50%;
       transform: translate(-50%, -50%) rotate(90deg);
     }
 
     #fireworksCanvas {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%; z-index: 1;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
     }
 
     .ribbon-bg {
-      position: absolute; inset: 0;
-      width: 100%; height: 100%; z-index: 2; pointer-events: none;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      pointer-events: none;
     }
 
     .stage {
-      position: relative; z-index: 3;
-      width: 100%; height: 100%;
-      display: flex; flex-direction: column;
-      align-items: center; justify-content: center;
-      padding-top: max(10px, env(safe-area-inset-top));
-      padding-bottom: max(10px, env(safe-area-inset-bottom));
-      padding-left: max(14px, env(safe-area-inset-left));
-      padding-right: max(14px, env(safe-area-inset-right));
+      position: relative;
+      z-index: 3;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding-top: max(8px, env(safe-area-inset-top));
+      padding-bottom: max(8px, env(safe-area-inset-bottom));
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
       gap: clamp(8px, calc(var(--sh) * 0.028), 32px);
     }
 
+    /* 顶部日期栏：加粗 */
     .date-bar {
       font-family: 'Noto Serif SC', 'Songti SC', serif;
       font-weight: 700;
       font-size: clamp(12px, min(calc(var(--sw) * 0.018), calc(var(--sh) * 0.05)), 24px);
       color: #d698b3;
       letter-spacing: clamp(1px, calc(var(--sw) * 0.002), 3px);
-      text-shadow: 0 0 12px rgba(255,115,157,0.42), 0 2px 4px rgba(0,0,0,0.65);
+      text-shadow:
+        0 0 12px rgba(255, 115, 157, 0.42),
+        0 2px 4px rgba(0, 0, 0, 0.65);
       white-space: nowrap;
       margin-bottom: clamp(4px, calc(var(--sh) * 0.015), 18px);
     }
 
     .clock-container {
-      display: flex; align-items: center; justify-content: center;
+      display: flex;
+      align-items: center;
+      justify-content: center;
       gap: clamp(10px, calc(var(--sw) * 0.024), 36px);
     }
 
@@ -89,28 +115,40 @@
       width: clamp(85px, min(calc(var(--sw) * 0.155), calc(var(--sh) * 0.24)), 210px);
       height: clamp(100px, min(calc(var(--sw) * 0.185), calc(var(--sh) * 0.28)), 245px);
       border-radius: clamp(12px, min(calc(var(--sw) * 0.02), calc(var(--sh) * 0.05)), 28px);
-      background: linear-gradient(160deg,
-        rgba(59,37,61,0.65) 0%,
-        rgba(42,25,44,0.65) 45%,
-        rgba(29,16,31,0.72) 100%);
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
-      box-shadow: 0 18px 40px rgba(0,0,0,0.75),
-        inset 0 2px 6px rgba(255,190,220,0.12),
-        inset 0 -4px 12px rgba(0,0,0,0.6),
-        0 0 28px rgba(255,105,160,0.08);
-      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(
+        160deg,
+        rgba(59, 37, 61, 0.65) 0%,
+        rgba(42, 25, 44, 0.65) 45%,
+        rgba(29, 16, 31, 0.72) 100%
+      );
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+      box-shadow:
+        0 18px 40px rgba(0, 0, 0, 0.75),
+        inset 0 2px 6px rgba(255, 190, 220, 0.12),
+        inset 0 -4px 12px rgba(0, 0, 0, 0.6),
+        0 0 28px rgba(255, 105, 160, 0.08);
+      display: flex;
+      align-items: center;
+      justify-content: center;
       overflow: hidden;
-      border: 1px solid rgba(255,160,200,0.14);
+      border: 1px solid rgba(255, 160, 200, 0.14);
     }
 
     .card::after {
       content: "";
-      position: absolute; left: 0; right: 0; top: 50%;
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
       height: clamp(3px, calc(var(--sh) * 0.01), 5px);
       transform: translateY(-50%);
       background: #160b18;
-      box-shadow: 0 1px 2px rgba(255,180,215,0.14), 0 -1px 3px rgba(0,0,0,0.85);
-      z-index: 4; pointer-events: none;
+      box-shadow:
+        0 1px 2px rgba(255, 180, 215, 0.14),
+        0 -1px 3px rgba(0, 0, 0, 0.85);
+      z-index: 4;
+      pointer-events: none;
     }
 
     .digit {
@@ -123,13 +161,16 @@
       background: linear-gradient(180deg, #ff9ebb 0%, #ff6b9c 52%, #ff5c92 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      filter: drop-shadow(0 0 12px rgba(255,107,156,0.45));
-      position: relative; z-index: 2;
+      filter: drop-shadow(0 0 12px rgba(255, 107, 156, 0.45));
+      position: relative;
+      z-index: 2;
       transform: scaleX(1.04);
     }
 
     .colon {
-      display: flex; flex-direction: column; justify-content: center;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
       gap: clamp(14px, min(calc(var(--sw) * 0.03), calc(var(--sh) * 0.08)), 44px);
       padding: 0 clamp(2px, calc(var(--sw) * 0.005), 8px);
     }
@@ -139,115 +180,193 @@
       height: clamp(8px, min(calc(var(--sw) * 0.013), calc(var(--sh) * 0.024)), 18px);
       border-radius: 50%;
       background: radial-gradient(circle at 35% 35%, #ff9bb9, #ff6195 70%);
-      box-shadow: 0 0 12px rgba(255,97,149,0.7);
+      box-shadow: 0 0 12px rgba(255, 97, 149, 0.7);
       animation: pulse 1s infinite ease-in-out;
     }
-    .colon span:nth-child(2) { animation-delay: 0.5s; }
+
+    .colon span:nth-child(2) {
+      animation-delay: 0.5s;
+    }
 
     @keyframes pulse {
-      0%,100% { opacity: 1; transform: scale(1); }
+      0%, 100% { opacity: 1; transform: scale(1); }
       50% { opacity: 0.45; transform: scale(0.88); }
     }
 
+    /* 底部标语：默认隐藏，烟花触发时显示 */
     .tagline {
       font-family: 'Noto Sans SC', sans-serif;
       font-size: clamp(12px, min(calc(var(--sw) * 0.0175), calc(var(--sh) * 0.048)), 24px);
-      font-weight: 400; color: #dcd2d8;
+      font-weight: 400;
+      color: #dcd2d8;
       letter-spacing: clamp(3px, calc(var(--sh) * 0.018), 8px);
-      text-shadow: 0 0 12px rgba(255,255,255,0.25);
+      text-shadow: 0 0 12px rgba(255, 255, 255, 0.25);
       margin-top: clamp(4px, calc(var(--sh) * 0.015), 16px);
-      opacity: 0; transform: translateY(8px);
+      opacity: 0;
+      transform: translateY(8px);
       transition: opacity 0.6s ease, transform 0.6s ease;
     }
-    .tagline.show { opacity: 1; transform: translateY(0); }
 
+    .tagline.show {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ========== 右上角设置区：默认隐藏 ========== */
     .settings-area {
       position: absolute;
-      top: max(10px, env(safe-area-inset-top));
-      right: max(10px, env(safe-area-inset-right));
-      width: 44px; height: 44px; z-index: 30; cursor: pointer;
+      top: max(8px, env(safe-area-inset-top));
+      right: max(8px, env(safe-area-inset-right));
+      width: 46px;
+      height: 46px;
+      z-index: 30;
+      cursor: pointer;
     }
 
     .settings-btn {
-      position: absolute; top: 0; right: 0;
-      width: 38px; height: 38px;
-      border: 1px solid rgba(255,160,200,0.25);
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 38px;
+      height: 38px;
+      border: 1px solid rgba(255, 160, 200, 0.25);
       border-radius: 50%;
-      background: rgba(35,20,38,0.85);
-      color: #ff9ebb; font-size: 19px; line-height: 1;
-      cursor: pointer; opacity: 0; pointer-events: none;
+      background: rgba(35, 20, 38, 0.88);
+      color: #ff9ebb;
+      font-size: 19px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
       transform: scale(0.9);
       transition: opacity 0.25s ease, transform 0.25s ease;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
     }
 
     .settings-area:hover .settings-btn,
     .settings-area.open .settings-btn {
-      opacity: 1; pointer-events: auto; transform: scale(1);
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
     }
 
     .settings-panel {
       display: none;
-      position: absolute; top: 44px; right: 0;
-      width: min(280px, 78vw);
+      position: absolute;
+      top: 44px;
+      right: 0;
+      width: min(285px, 80vw);
       max-height: calc(var(--sh) - 64px);
       overflow-y: auto;
-      padding: 12px; border-radius: 12px;
-      background: rgba(25,15,28,0.96);
-      border: 1px solid rgba(255,160,200,0.2);
-      box-shadow: 0 18px 40px rgba(0,0,0,0.7);
+      padding: 12px;
+      border-radius: 12px;
+      background: rgba(25, 15, 28, 0.96);
+      border: 1px solid rgba(255, 160, 200, 0.2);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
       color: #e8d8e0;
-      backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
     }
-    .settings-area.open .settings-panel { display: block; }
+
+    .settings-area.open .settings-panel {
+      display: block;
+    }
 
     .settings-panel label {
-      display: block; font-size: 12px; color: #c88ca6;
-      margin-bottom: 6px; letter-spacing: 1px;
+      display: block;
+      font-size: 12px;
+      color: #c88ca6;
+      margin-bottom: 6px;
+      letter-spacing: 1px;
     }
 
     .settings-panel input[type="datetime-local"] {
-      width: 100%; padding: 7px 8px; border-radius: 8px;
-      border: 1px solid rgba(255,160,200,0.25);
-      background: rgba(10,6,12,0.85);
-      color: #ffd9e6; font-size: 12px; outline: none;
+      width: 100%;
+      padding: 7px 8px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 160, 200, 0.25);
+      background: rgba(10, 6, 12, 0.85);
+      color: #ffd9e6;
+      font-size: 12px;
+      outline: none;
       color-scheme: dark;
     }
 
-    .settings-btns { display: flex; gap: 6px; margin-top: 10px; }
-    .settings-btns button {
-      flex: 1; padding: 6px; border-radius: 8px;
-      border: 1px solid rgba(255,160,200,0.28);
-      background: rgba(255,107,156,0.16);
-      color: #ffd9e6; font-size: 12px; cursor: pointer;
+    .settings-btns {
+      display: flex;
+      gap: 6px;
+      margin-top: 10px;
     }
 
-    .settings-hint { margin-top: 8px; font-size: 11px; line-height: 1.5; color: #9c8592; }
-    .settings-status { margin-top: 6px; font-size: 11px; color: #ffb8d0; word-break: break-all; }
-
-    .rotate-area {
-      position: fixed;
-      left: max(0px, env(safe-area-inset-left));
-      top: 50%; transform: translateY(-50%);
-      width: 44px; height: 120px; z-index: 50;
-      display: flex; align-items: center; justify-content: center;
+    .settings-btns button {
+      flex: 1;
+      padding: 6px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 160, 200, 0.28);
+      background: rgba(255, 107, 156, 0.16);
+      color: #ffd9e6;
+      font-size: 12px;
       cursor: pointer;
     }
 
-    .rotate-btn {
-      width: 36px; height: 36px; border-radius: 50%;
-      border: 1px solid rgba(255,160,200,0.28);
-      background: rgba(35,20,38,0.88);
-      color: #ff9ebb; font-size: 19px; line-height: 1;
-      cursor: pointer; opacity: 0; pointer-events: none;
-      transform: scale(0.9);
-      transition: opacity 0.25s ease, transform 0.25s ease;
-      backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    .settings-btns button:hover {
+      background: rgba(255, 107, 156, 0.32);
     }
 
-    .rotate-area:hover .rotate-btn,
-    .rotate-area.open .rotate-btn {
-      opacity: 1; pointer-events: auto; transform: scale(1);
+    .settings-hint {
+      margin-top: 8px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: #9c8592;
+    }
+
+    .settings-status {
+      margin-top: 6px;
+      font-size: 11px;
+      color: #ffb8d0;
+      word-break: break-all;
+    }
+
+    /* ========== 左侧中间隐藏工具区：旋转 + 全屏 ========== */
+    .left-tools {
+      position: fixed;
+      left: max(0px, env(safe-area-inset-left));
+      top: 50%;
+      transform: translateY(-50%);
+      width: 48px;
+      padding: 8px 0;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+    }
+
+    .tool-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 160, 200, 0.28);
+      background: rgba(35, 20, 38, 0.9);
+      color: #ff9ebb;
+      font-size: 19px;
+      line-height: 1;
+      cursor: pointer;
+      opacity: 0;
+      pointer-events: none;
+      transform: scale(0.9);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    .left-tools:hover .tool-btn,
+    .left-tools.open .tool-btn {
+      opacity: 1;
+      pointer-events: auto;
+      transform: scale(1);
     }
   </style>
 </head>
@@ -271,6 +390,7 @@
       <path d="M1440,560 Q1320,610 1180,650 T920,740" fill="none" stroke="url(#blueGlowR)" stroke-width="5" />
     </svg>
 
+    <!-- 右上角设置区 -->
     <div class="settings-area" id="settingsArea">
       <button class="settings-btn" id="settingsBtn" title="设置额外触发时间">⚙</button>
       <div class="settings-panel" id="settingsPanel">
@@ -299,11 +419,38 @@
     </main>
   </div>
 
-  <div class="rotate-area" id="rotateArea" title="切换横竖屏">
-    <button class="rotate-btn" id="rotateBtn" title="切换横屏/竖屏">⟳</button>
+  <!-- 左侧中间隐藏工具区 -->
+  <div class="left-tools" id="leftTools" title="左侧工具">
+    <button class="tool-btn" id="rotateBtn" title="切换横屏/竖屏">⟳</button>
+    <button class="tool-btn" id="fullscreenBtn" title="全屏/退出全屏">⛶</button>
   </div>
 
   <script>
+    /* =========================================================
+       1. 动态写入 manifest（提升安卓 PWA 全屏能力）
+       ========================================================= */
+    (function injectManifest() {
+      try {
+        const manifest = {
+          name: '新年烟花时钟',
+          short_name: '新年烟花',
+          start_url: '.',
+          display: 'fullscreen',
+          display_override: ['fullscreen', 'standalone'],
+          background_color: '#000000',
+          theme_color: '#000000'
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const link = document.createElement('link');
+        link.rel = 'manifest';
+        link.href = URL.createObjectURL(blob);
+        document.head.appendChild(link);
+      } catch (e) {}
+    })();
+
+    /* =========================================================
+       2. 基础元素与状态
+       ========================================================= */
     const num1El = document.getElementById('num1');
     const num2El = document.getElementById('num2');
     const num3El = document.getElementById('num3');
@@ -318,8 +465,9 @@
     const closeBtn = document.getElementById('closeBtn');
     const settingsStatus = document.getElementById('settingsStatus');
 
-    const rotateArea = document.getElementById('rotateArea');
+    const leftTools = document.getElementById('leftTools');
     const rotateBtn = document.getElementById('rotateBtn');
+    const fullscreenBtn = document.getElementById('fullscreenBtn');
 
     const EXTRA_KEY = 'extraFireworksTarget';
     const EXTRA_WINDOW_MS = 60 * 60 * 1000;
@@ -333,29 +481,49 @@
       }
     } catch (e) {}
 
-    function pad2(n) { return String(n).padStart(2, '0'); }
+    function pad2(n) {
+      return String(n).padStart(2, '0');
+    }
 
     function toInputValue(date) {
-      return `${date.getFullYear()}-${pad2(date.getMonth()+1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
+      return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
     }
 
     function formatChineseDate(date) {
       const y = date.getFullYear();
       const m = date.getMonth() + 1;
       const d = date.getDate();
-      const weekNames = ['周日','周一','周二','周三','周四','周五','周六'];
+      const weekNames = ['周日', '周一', '周二', '周三', '周四', '周五', '周六'];
       const week = weekNames[date.getDay()];
+
       let lunarStr = '';
       try {
-        const lunarFormatter = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', { month: 'long', day: 'numeric' });
-        lunarStr = lunarFormatter.format(date).replace(/\s+/g,'').replace('十一月','冬月').replace('十二月','腊月');
-      } catch (e) { lunarStr = ''; }
-      return `${y}年${m}月${d}日 ${lunarStr} ${week}`.replace(/\s+/g,' ').trim();
+        const lunarFormatter = new Intl.DateTimeFormat('zh-CN-u-ca-chinese', {
+          month: 'long',
+          day: 'numeric'
+        });
+        lunarStr = lunarFormatter.format(date)
+          .replace(/\s+/g, '')
+          .replace('十一月', '冬月')
+          .replace('十二月', '腊月');
+      } catch (e) {
+        lunarStr = '';
+      }
+
+      return `${y}年${m}月${d}日 ${lunarStr} ${week}`.replace(/\s+/g, ' ').trim();
     }
 
-    function setDigit(el, text) { el.textContent = text; }
+    function setDigit(el, text) {
+      if (el.textContent !== text) el.textContent = text;
+    }
 
-    function inDefaultWindow(now) { return now.getHours() === 0; }
+    /* =========================================================
+       3. 时钟与烟花触发判断
+       ========================================================= */
+    function inDefaultWindow(now) {
+      // 默认每天 00:00:00 ~ 00:59:59 触发
+      return now.getHours() === 0;
+    }
 
     function inExtraWindow(now) {
       if (!extraTargetDate) return false;
@@ -366,12 +534,15 @@
 
     function updateClock() {
       const now = new Date();
+
       dateBarEl.textContent = formatChineseDate(now);
+
       setDigit(num1El, pad2(now.getHours()));
       setDigit(num2El, pad2(now.getMinutes()));
       setDigit(num3El, pad2(now.getSeconds()));
 
       const shouldFireworks = inDefaultWindow(now) || inExtraWindow(now);
+
       if (shouldFireworks) {
         taglineEl.classList.add('show');
         startFireworksShow();
@@ -381,15 +552,23 @@
       }
     }
 
+    /* =========================================================
+       4. 自适应 + 横竖屏切换 + Canvas 背景/烟花
+       ========================================================= */
     const canvas = document.getElementById('fireworksCanvas');
     const ctx = canvas.getContext('2d');
 
-    let W = 1000, H = 600;
-    let stars = [], confetti = [];
+    let W = 1000;
+    let H = 600;
+    let dpr = 1;
+    let stars = [];
+    let confetti = [];
+
+    // null = 自动；true = 强制旋转横屏；false = 强制正常方向
     let manualRotate = null;
 
     function createConfetti(initial = false) {
-      const colors = ['#ff4d6d','#ff758f','#ffd166','#ff9e00','#f4a261'];
+      const colors = ['#ff4d6d', '#ff758f', '#ffd166', '#ff9e00', '#f4a261'];
       return {
         x: Math.random() * W,
         y: initial ? Math.random() * H : -20,
@@ -404,21 +583,21 @@
     }
 
     function initBackgroundParticles() {
-      stars = Array.from({ length: 110 }, () => ({
+      stars = Array.from({ length: 90 }, () => ({
         x: Math.random() * W,
         y: Math.random() * H,
         r: Math.random() * 1.5 + 0.4,
         alpha: Math.random() * 0.7 + 0.2,
         speed: Math.random() * 0.015 + 0.005
       }));
-      confetti = Array.from({ length: 26 }, () => createConfetti(true));
+      confetti = Array.from({ length: 22 }, () => createConfetti(true));
     }
 
     function updateLayout() {
       const vw = window.innerWidth;
       const vh = window.innerHeight;
 
-      // 手机竖屏自动旋转为横屏；电脑/iPad 横屏保持原样
+      // 手机竖屏自动旋转为横屏；电脑 / iPad 横屏保持原比例
       const autoRotate = vh > vw && Math.min(vw, vh) <= 900;
       const rotated = manualRotate === null ? autoRotate : manualRotate;
 
@@ -430,33 +609,48 @@
       document.documentElement.style.setProperty('--sw', SW + 'px');
       document.documentElement.style.setProperty('--sh', SH + 'px');
 
-      W = canvas.width = SW;
-      H = canvas.height = SH;
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+      canvas.width = Math.round(SW * dpr);
+      canvas.height = Math.round(SH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      W = SW;
+      H = SH;
 
       initBackgroundParticles();
     }
 
     window.addEventListener('resize', updateLayout);
     window.addEventListener('orientationchange', () => setTimeout(updateLayout, 120));
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener('resize', () => updateLayout());
+    }
 
-    const FIREWORK_COLORS = ['#ffd580','#ffb86c','#ff6b6b','#ff85ad','#ffe8c2','#ffffff','#ff9e7a','#e85d75'];
+    const FIREWORK_COLORS = [
+      '#ffd580', '#ffb86c', '#ff6b6b', '#ff85ad',
+      '#ffe8c2', '#ffffff', '#ff9e7a', '#e85d75'
+    ];
+
     const particles = [];
 
-    function burst(x, y, count = 80, scale = 1) {
-      if (particles.length > 1300) return;
+    function burst(x, y, count = 70, scale = 1) {
+      if (particles.length > 900) return; // vivo/移动端控制粒子数量，避免卡顿
       const baseColor = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
+
       for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.15;
-        const speed = (Math.random() * 4.8 + 1.2) * scale;
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.16;
+        const speed = (Math.random() * 4.6 + 1.2) * scale;
+
         particles.push({
-          x, y,
+          x,
+          y,
           vx: Math.cos(angle) * speed,
           vy: Math.sin(angle) * speed,
           gravity: 0.035,
           friction: 0.965,
           alpha: 1,
           decay: Math.random() * 0.009 + 0.006,
-          size: Math.random() * 2.4 + 1.1,
+          size: Math.random() * 2.2 + 1.0,
           color: Math.random() > 0.25 ? baseColor : '#ffffff'
         });
       }
@@ -473,26 +667,27 @@
       if (!fireworksStartBurstDone) {
         fireworksStartBurstDone = true;
         const initialPoints = [
-          { x: W * 0.5,  y: H * 0.42, scale: 1.35 },
-          { x: W * 0.15, y: H * 0.22, scale: 1.15 },
-          { x: W * 0.85, y: H * 0.22, scale: 1.15 },
+          { x: W * 0.5,  y: H * 0.42, scale: 1.3 },
+          { x: W * 0.15, y: H * 0.22, scale: 1.1 },
+          { x: W * 0.85, y: H * 0.22, scale: 1.1 },
           { x: W * 0.20, y: H * 0.78, scale: 0.95 },
           { x: W * 0.80, y: H * 0.78, scale: 0.95 }
         ];
-        initialPoints.forEach(p => burst(p.x, p.y, 100, p.scale));
+        initialPoints.forEach(p => burst(p.x, p.y, 85, p.scale));
       }
 
       fireworksInterval = setInterval(() => {
         if (!fireworksActive) return;
-        if (particles.length > 1200) return;
-        const num = Math.floor(Math.random() * 2) + 2;
+        if (particles.length > 850) return;
+
+        const num = Math.floor(Math.random() * 2) + 2; // 每次 2~3 簇，包含中间区域
         for (let i = 0; i < num; i++) {
           const x = W * (0.12 + Math.random() * 0.76);
           const y = H * (0.12 + Math.random() * 0.68);
           const scale = 0.85 + Math.random() * 0.35;
-          burst(x, y, 70, scale);
+          burst(x, y, 65, scale);
         }
-      }, 900);
+      }, 850);
     }
 
     function stopFireworksShow() {
@@ -505,21 +700,27 @@
     }
 
     function render() {
-      ctx.fillStyle = 'rgba(0, 0, 0, 1)';
+      // 纯黑清屏，无拖影
+      ctx.fillStyle = '#000000';
       ctx.fillRect(0, 0, W, H);
 
+      // 星空
       for (const s of stars) {
         s.alpha += s.speed;
         const curAlpha = 0.25 + Math.abs(Math.sin(s.alpha)) * 0.65;
         ctx.beginPath();
         ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(255,235,210,${curAlpha})`;
+        ctx.fillStyle = `rgba(255, 235, 210, ${curAlpha})`;
         ctx.fill();
       }
 
+      // 彩带
       for (const c of confetti) {
-        c.x += c.vx; c.y += c.vy; c.rot += c.vRot;
+        c.x += c.vx;
+        c.y += c.vy;
+        c.rot += c.vRot;
         if (c.y > H + 20) Object.assign(c, createConfetti(false));
+
         ctx.save();
         ctx.translate(c.x, c.y);
         ctx.rotate(c.rot);
@@ -529,13 +730,19 @@
         ctx.restore();
       }
 
+      // 烟花粒子
       for (let i = particles.length - 1; i >= 0; i--) {
         const p = particles[i];
         p.vx *= p.friction;
         p.vy = p.vy * p.friction + p.gravity;
-        p.x += p.vx; p.y += p.vy;
+        p.x += p.vx;
+        p.y += p.vy;
         p.alpha -= p.decay;
-        if (p.alpha <= 0) { particles.splice(i, 1); continue; }
+
+        if (p.alpha <= 0) {
+          particles.splice(i, 1);
+          continue;
+        }
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
@@ -551,11 +758,14 @@
       requestAnimationFrame(render);
     }
 
+    /* =========================================================
+       5. 右上角设置面板逻辑
+       ========================================================= */
     function updateStatusText() {
       if (extraTargetDate) {
         const d = extraTargetDate;
         settingsStatus.textContent =
-          `额外触发：${d.getFullYear()}-${pad2(d.getMonth()+1)}-${pad2(d.getDate())} ` +
+          `额外触发：${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())} ` +
           `${pad2(d.getHours())}:${pad2(d.getMinutes())}:${pad2(d.getSeconds())}（1小时内有效）`;
       } else {
         settingsStatus.textContent = '当前：仅默认每天 00:00~01:00 触发';
@@ -567,7 +777,10 @@
       targetInput.value = extraTargetDate ? toInputValue(extraTargetDate) : toInputValue(new Date());
       updateStatusText();
     }
-    function closeSettings() { settingsArea.classList.remove('open'); }
+
+    function closeSettings() {
+      settingsArea.classList.remove('open');
+    }
 
     settingsArea.addEventListener('click', (e) => {
       if (e.target.closest('#settingsPanel') || e.target.closest('#settingsBtn')) return;
@@ -587,7 +800,11 @@
       const val = targetInput.value;
       if (!val) return;
       const d = new Date(val);
-      if (isNaN(d.getTime())) { alert('请输入有效时间'); return; }
+      if (isNaN(d.getTime())) {
+        alert('请输入有效时间');
+        return;
+      }
+
       extraTargetDate = d;
       try { localStorage.setItem(EXTRA_KEY, d.toISOString()); } catch (e) {}
       updateStatusText();
@@ -605,9 +822,125 @@
 
     closeBtn.addEventListener('click', closeSettings);
 
-    rotateArea.addEventListener('click', (e) => {
-      if (e.target.closest('#rotateBtn')) return;
-      rotateArea.classList.add('open');
+    /* =========================================================
+       6. 全屏增强逻辑（Android / vivo 多重尝试）
+       ========================================================= */
+    function getFullscreenElement() {
+      return (
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement ||
+        document.msFullscreenElement ||
+        null
+      );
+    }
+
+    function isFullscreen() {
+      return !!getFullscreenElement();
+    }
+
+    function tryRequestFullscreen(el) {
+      const fn =
+        el.requestFullscreen ||
+        el.webkitRequestFullscreen ||
+        el.webkitRequestFullScreen ||
+        el.mozRequestFullScreen ||
+        el.msRequestFullscreen;
+
+      if (!fn) return Promise.reject();
+
+      try {
+        const result = fn.call(el, { navigationUI: 'hide' });
+        if (result && typeof result.then === 'function') {
+          return result;
+        }
+        return Promise.resolve();
+      } catch (e) {
+        return Promise.reject(e);
+      }
+    }
+
+    function requestFullscreenSafe() {
+      const targets = [
+        document.documentElement,
+        document.body,
+        document.getElementById('app')
+      ];
+
+      return tryRequestFullscreen(targets[0])
+        .catch(() => tryRequestFullscreen(targets[1]))
+        .catch(() => tryRequestFullscreen(targets[2]))
+        .then(() => {
+          // 尝试锁定横屏（支持则生效，不支持静默忽略）
+          if (screen.orientation && screen.orientation.lock) {
+            screen.orientation.lock('landscape').catch(() => {});
+          }
+          setTimeout(updateLayout, 120);
+        })
+        .catch(() => {
+          // 部分 vivo / 国产浏览器会直接拒绝全屏 API
+          // 此时仍可通过左侧旋转按钮模拟横屏展示
+        });
+    }
+
+    function exitFullscreenSafe() {
+      const fn =
+        document.exitFullscreen ||
+        document.webkitExitFullscreen ||
+        document.mozCancelFullScreen ||
+        document.msExitFullscreen;
+
+      if (!fn) return;
+
+      try {
+        const result = fn.call(document);
+        if (result && typeof result.catch === 'function') result.catch(() => {});
+      } catch (e) {}
+
+      if (screen.orientation && screen.orientation.unlock) {
+        try { screen.orientation.unlock(); } catch (e) {}
+      }
+      setTimeout(updateLayout, 120);
+    }
+
+    function toggleFullscreen() {
+      if (isFullscreen()) {
+        exitFullscreenSafe();
+      } else {
+        requestFullscreenSafe();
+      }
+    }
+
+    function updateFullscreenBtn() {
+      fullscreenBtn.textContent = isFullscreen() ? '⤡' : '⛶';
+      fullscreenBtn.title = isFullscreen() ? '退出全屏' : '全屏';
+    }
+
+    ['fullscreenchange', 'webkitfullscreenchange', 'mozfullscreenchange', 'MSFullscreenChange'].forEach(evt => {
+      document.addEventListener(evt, () => {
+        updateFullscreenBtn();
+        setTimeout(updateLayout, 100);
+      });
+    });
+
+    /* 安卓首次触摸空白区域时自动尝试全屏（必须由用户手势触发） */
+    let autoFsTried = false;
+    document.addEventListener('click', (e) => {
+      if (autoFsTried) return;
+      if (e.target.closest('button, input, .settings-area, .left-tools')) return;
+
+      autoFsTried = true;
+      if (/Android/i.test(navigator.userAgent) && !isFullscreen()) {
+        requestFullscreenSafe();
+      }
+    });
+
+    /* =========================================================
+       7. 左侧隐藏工具栏逻辑
+       ========================================================= */
+    leftTools.addEventListener('click', (e) => {
+      if (e.target.closest('.tool-btn')) return;
+      leftTools.classList.toggle('open');
     });
 
     rotateBtn.addEventListener('click', (e) => {
@@ -615,18 +948,28 @@
       const currentRotated = document.body.classList.contains('rotate-landscape');
       manualRotate = !currentRotated;
       updateLayout();
-      rotateArea.classList.remove('open');
+      leftTools.classList.remove('open');
+    });
+
+    fullscreenBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      toggleFullscreen();
+      leftTools.classList.remove('open');
     });
 
     document.addEventListener('click', (e) => {
       if (!e.target.closest('#settingsArea')) closeSettings();
-      if (!e.target.closest('#rotateArea')) rotateArea.classList.remove('open');
+      if (!e.target.closest('#leftTools')) leftTools.classList.remove('open');
     });
 
+    /* =========================================================
+       8. 启动
+       ========================================================= */
     updateLayout();
     updateStatusText();
+    updateFullscreenBtn();
     updateClock();
-    setInterval(updateClock, 500);
+    setInterval(updateClock, 250);
     render();
   </script>
 </body>
