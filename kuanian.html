@@ -14,6 +14,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@700&family=Noto+Sans+SC:wght@300;400;500;700&family=Noto+Serif+SC:wght@400;600;700&display=swap" rel="stylesheet">
 
+  <!-- NoSleep.js 降级方案（Wake Lock 不可用时使用） -->
+  <script src="https://cdn.jsdelivr.net/npm/nosleep.js@0.12.0/dist/NoSleep.min.js"></script>
+
   <style>
     :root {
       --sw: 100vw;
@@ -328,12 +331,12 @@
       word-break: break-all;
     }
 
-    /* ========== 左上角隐藏工具区：旋转 + 全屏（横向排列） ========== */
+    /* ========== 左上角隐藏工具区：旋转 + 全屏 + 屏幕常亮 ========== */
     .left-tools {
       position: fixed;
       left: max(8px, env(safe-area-inset-left));
       top: max(8px, env(safe-area-inset-top));
-      width: 96px;
+      width: 144px;
       height: 46px;
       z-index: 50;
       display: flex;
@@ -349,13 +352,13 @@
       border: 1px solid rgba(255, 160, 200, 0.28);
       background: rgba(35, 20, 38, 0.9);
       color: #ff9ebb;
-      font-size: 19px;
+      font-size: 18px;
       line-height: 1;
       cursor: pointer;
       opacity: 0;
       pointer-events: none;
       transform: scale(0.9);
-      transition: opacity 0.25s ease, transform 0.25s ease;
+      transition: opacity 0.25s ease, transform 0.25s ease, background 0.2s, border-color 0.2s;
       backdrop-filter: blur(6px);
       -webkit-backdrop-filter: blur(6px);
     }
@@ -365,6 +368,14 @@
       opacity: 1;
       pointer-events: auto;
       transform: scale(1);
+    }
+
+    /* 屏幕常亮开启时的高亮状态 */
+    .tool-btn.active {
+      background: rgba(255, 107, 156, 0.32);
+      border-color: rgba(255, 180, 215, 0.75);
+      box-shadow: 0 0 14px rgba(255, 107, 156, 0.55);
+      color: #fff0f6;
     }
   </style>
 </head>
@@ -417,10 +428,11 @@
     </main>
   </div>
 
-  <!-- 左上角隐藏工具区：旋转 + 全屏 -->
+  <!-- 左上角隐藏工具区：旋转 + 全屏 + 屏幕常亮 -->
   <div class="left-tools" id="leftTools" title="左上角工具">
     <button class="tool-btn" id="rotateBtn" title="切换横屏/竖屏">⟳</button>
     <button class="tool-btn" id="fullscreenBtn" title="全屏/退出全屏">⛶</button>
+    <button class="tool-btn" id="wakeBtn" title="开启/关闭屏幕常亮">🔓</button>
   </div>
 
   <script>
@@ -466,6 +478,7 @@
     const leftTools = document.getElementById('leftTools');
     const rotateBtn = document.getElementById('rotateBtn');
     const fullscreenBtn = document.getElementById('fullscreenBtn');
+    const wakeBtn = document.getElementById('wakeBtn');
 
     const EXTRA_KEY = 'extraFireworksTarget';
     const EXTRA_WINDOW_MS = 60 * 60 * 1000;
@@ -632,7 +645,7 @@
     const particles = [];
 
     function burst(x, y, count = 70, scale = 1) {
-      if (particles.length > 900) return; // vivo/移动端控制粒子数量，避免卡顿
+      if (particles.length > 900) return; // 移动端控制粒子数量，避免卡顿
       const baseColor = FIREWORK_COLORS[Math.floor(Math.random() * FIREWORK_COLORS.length)];
 
       for (let i = 0; i < count; i++) {
@@ -678,7 +691,7 @@
         if (!fireworksActive) return;
         if (particles.length > 850) return;
 
-        const num = Math.floor(Math.random() * 2) + 2; // 每次 2~3 簇，包含中间区域
+        const num = Math.floor(Math.random() * 2) + 2;
         for (let i = 0; i < num; i++) {
           const x = W * (0.12 + Math.random() * 0.76);
           const y = H * (0.12 + Math.random() * 0.68);
@@ -869,15 +882,12 @@
         .catch(() => tryRequestFullscreen(targets[1]))
         .catch(() => tryRequestFullscreen(targets[2]))
         .then(() => {
-          // 尝试锁定横屏（支持则生效，不支持静默忽略）
           if (screen.orientation && screen.orientation.lock) {
             screen.orientation.lock('landscape').catch(() => {});
           }
           setTimeout(updateLayout, 120);
         })
-        .catch(() => {
-          // 部分 vivo / 国产浏览器会直接拒绝全屏 API
-        });
+        .catch(() => {});
     }
 
     function exitFullscreenSafe() {
@@ -920,20 +930,141 @@
       });
     });
 
-    /* 安卓首次触摸空白区域时自动尝试全屏（必须由用户手势触发） */
-    let autoFsTried = false;
-    document.addEventListener('click', (e) => {
-      if (autoFsTried) return;
-      if (e.target.closest('button, input, .settings-area, .left-tools')) return;
+    /* =========================================================
+       7. 防息屏逻辑（Screen Wake Lock + NoSleep 降级）
+       ========================================================= */
+    let wakeLock = null;
+    let noSleep = null;
+    let wakeActive = false;
+    let wantWakeLock = true;       // 默认希望保持常亮
+    let userDisabledWake = false;  // 用户手动关闭后不再自动开启
 
-      autoFsTried = true;
-      if (/Android/i.test(navigator.userAgent) && !isFullscreen()) {
-        requestFullscreenSafe();
+    function updateWakeUI(active) {
+      wakeActive = !!active;
+      if (wakeActive) {
+        wakeBtn.textContent = '🔒';
+        wakeBtn.classList.add('active');
+        wakeBtn.title = '屏幕常亮已开启（点击关闭）';
+      } else {
+        wakeBtn.textContent = '🔓';
+        wakeBtn.classList.remove('active');
+        wakeBtn.title = '屏幕常亮已关闭（点击开启）';
+      }
+    }
+
+    async function enableWakeLock() {
+      wantWakeLock = true;
+      userDisabledWake = false;
+
+      // 1. 优先使用标准 Wake Lock API
+      if ('wakeLock' in navigator) {
+        try {
+          if (wakeLock) {
+            try { await wakeLock.release(); } catch (e) {}
+            wakeLock = null;
+          }
+          wakeLock = await navigator.wakeLock.request('screen');
+          wakeLock.addEventListener('release', () => {
+            wakeLock = null;
+            // 如果仍希望常亮且页面可见，尝试重新获取
+            if (wantWakeLock && !userDisabledWake && document.visibilityState === 'visible') {
+              setTimeout(() => enableWakeLock(), 300);
+            } else {
+              updateWakeUI(false);
+            }
+          });
+          updateWakeUI(true);
+          return true;
+        } catch (err) {
+          console.warn('Wake Lock 请求失败，尝试 NoSleep 降级:', err);
+        }
+      }
+
+      // 2. 降级到 NoSleep.js（隐藏静音视频）
+      if (window.NoSleep) {
+        try {
+          if (!noSleep) noSleep = new NoSleep();
+          await noSleep.enable();
+          updateWakeUI(true);
+          return true;
+        } catch (err) {
+          console.warn('NoSleep 启用失败:', err);
+        }
+      }
+
+      // 3. 都不支持
+      updateWakeUI(false);
+      return false;
+    }
+
+    async function disableWakeLock() {
+      wantWakeLock = false;
+      userDisabledWake = true;
+
+      if (wakeLock) {
+        try { await wakeLock.release(); } catch (e) {}
+        wakeLock = null;
+      }
+
+      if (noSleep) {
+        try { noSleep.disable(); } catch (e) {}
+      }
+
+      updateWakeUI(false);
+    }
+
+    async function toggleWakeLock() {
+      if (wakeActive || wakeLock) {
+        await disableWakeLock();
+      } else {
+        await enableWakeLock();
+      }
+    }
+
+    wakeBtn.addEventListener('click', async (e) => {
+      e.stopPropagation();
+      await toggleWakeLock();
+      leftTools.classList.remove('open');
+    });
+
+    // 页面重新可见时恢复唤醒锁
+    document.addEventListener('visibilitychange', async () => {
+      if (document.visibilityState === 'visible' && wantWakeLock && !userDisabledWake) {
+        if ('wakeLock' in navigator && !wakeLock) {
+          await enableWakeLock();
+        } else if (noSleep && wakeActive) {
+          try { await noSleep.enable(); } catch (e) {}
+        }
       }
     });
 
     /* =========================================================
-       7. 左上角隐藏工具栏逻辑
+       8. 首次用户交互：自动尝试全屏 + 屏幕常亮
+       ========================================================= */
+    let autoFsTried = false;
+    let autoWakeTried = false;
+
+    document.addEventListener('pointerdown', async (e) => {
+      // 忽略按钮和面板点击
+      if (e.target.closest('button, input, .settings-area, .left-tools')) return;
+
+      // 自动尝试屏幕常亮（所有设备，符合用户手势要求）
+      if (!autoWakeTried && wantWakeLock && !userDisabledWake) {
+        autoWakeTried = true;
+        await enableWakeLock();
+      }
+
+      // 安卓首次点击尝试全屏
+      if (!autoFsTried) {
+        autoFsTried = true;
+        if (/Android/i.test(navigator.userAgent) && !isFullscreen()) {
+          requestFullscreenSafe();
+        }
+      }
+    }, { passive: true });
+
+    /* =========================================================
+       9. 左上角隐藏工具栏逻辑
        ========================================================= */
     leftTools.addEventListener('click', (e) => {
       if (e.target.closest('.tool-btn')) return;
@@ -960,11 +1091,12 @@
     });
 
     /* =========================================================
-       8. 启动
+       10. 启动
        ========================================================= */
     updateLayout();
     updateStatusText();
     updateFullscreenBtn();
+    updateWakeUI(false);
     updateClock();
     setInterval(updateClock, 250);
     render();
